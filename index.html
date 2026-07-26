@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Personal retirement planning dashboard and countdown." />
+  <title>My Retirement Dashboard</title>
+  <style>
+    :root {
+      --navy: #10253f;
+      --blue: #2b6ea6;
+      --sky: #dcecf7;
+      --cream: #f7f3ea;
+      --gold: #d4a84f;
+      --green: #4e7d64;
+      --red: #a84c4c;
+      --purple: #6f5b94;
+      --text: #24303b;
+      --muted: #66717d;
+      --white: #ffffff;
+      --shadow: 0 18px 45px rgba(16, 37, 63, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top right, rgba(212, 168, 79, .20), transparent 28%),
+        linear-gradient(145deg, #eef6fb 0%, var(--cream) 55%, #e9f2ec 100%);
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 28px 0 54px;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 42px;
+      color: var(--white);
+      background: linear-gradient(135deg, rgba(16,37,63,.98), rgba(43,110,166,.92));
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 360px;
+      height: 360px;
+      border-radius: 50%;
+      right: -140px;
+      top: -170px;
+      border: 42px solid rgba(255,255,255,.08);
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      font-size: .82rem;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: #bfe0f5;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 760px;
+      font-size: clamp(2.2rem, 5vw, 4.5rem);
+      line-height: 1.02;
+      letter-spacing: -.04em;
+    }
+
+    .hero-date {
+      margin: 18px 0 0;
+      font-size: clamp(1rem, 2vw, 1.35rem);
+      color: #e7f4fb;
+    }
+
+    .hero-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 26px;
+    }
+
+    .hero-links a {
+      color: white;
+      text-decoration: none;
+      padding: 9px 13px;
+      border: 1px solid rgba(255,255,255,.25);
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      font-size: .85rem;
+      font-weight: 700;
+    }
+
+    .progress-wrap {
+      margin-top: 34px;
+      max-width: 760px;
+    }
+
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+      font-size: .85rem;
+      color: #d8ebf7;
+    }
+
+    .progress-track {
+      height: 12px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255,255,255,.18);
+    }
+
+    .progress-bar {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #d4a84f, #f3d992);
+      transition: width .6s ease;
+    }
+
+    .grid {
+      display: grid;
+      gap: 20px;
+      margin-top: 24px;
+    }
+
+    .countdown-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .two-col {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .count-card, .panel {
+      background: rgba(255,255,255,.88);
+      border: 1px solid rgba(16,37,63,.08);
+      border-radius: 22px;
+      box-shadow: 0 12px 28px rgba(16,37,63,.08);
+      backdrop-filter: blur(10px);
+    }
+
+    .count-card {
+      padding: 26px 18px;
+      text-align: center;
+    }
+
+    .count-value {
+      display: block;
+      font-size: clamp(2.1rem, 5vw, 3.6rem);
+      font-weight: 850;
+      letter-spacing: -.05em;
+      color: var(--navy);
+    }
+
+    .count-label {
+      display: block;
+      margin-top: 4px;
+      font-size: .86rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .panel {
+      padding: 28px;
+    }
+
+    .panel h2 {
+      margin: 0 0 8px;
+      font-size: clamp(1.45rem, 3vw, 1.9rem);
+      color: var(--navy);
+    }
+
+    .panel-intro {
+      margin: 0 0 22px;
+      color: var(--muted);
+    }
+
+    .readiness-circle {
+      width: 168px;
+      height: 168px;
+      margin: 10px auto 20px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: conic-gradient(var(--green) 0deg, #e4ece7 0deg);
+      position: relative;
+    }
+
+    .readiness-circle::after {
+      content: "";
+      position: absolute;
+      inset: 16px;
+      border-radius: 50%;
+      background: white;
+    }
+
+    .readiness-number {
+      position: relative;
+      z-index: 1;
+      font-size: 2.3rem;
+      font-weight: 850;
+      color: var(--navy);
+    }
+
+    .mini-note {
+      text-align: center;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .checklist {
+      display: grid;
+      gap: 12px;
+    }
+
+    .check-item, .bucket-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 14px 15px;
+      border-radius: 14px;
+      background: #f8fbfd;
+      border: 1px solid #e2ebf0;
+    }
+
+    .check-item input, .bucket-item input {
+      margin-top: 4px;
+      width: 19px;
+      height: 19px;
+      accent-color: var(--green);
+      flex: 0 0 auto;
+    }
+
+    .check-item label, .bucket-item label {
+      cursor: pointer;
+      line-height: 1.35;
+    }
+
+    .check-item small, .bucket-item small {
+      display: block;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .completed label {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .timeline {
+      position: relative;
+      display: grid;
+      gap: 16px;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 22px;
+      top: 14px;
+      bottom: 14px;
+      width: 3px;
+      border-radius: 3px;
+      background: linear-gradient(var(--purple), var(--blue), var(--gold), var(--green));
+    }
+
+    .milestone {
+      position: relative;
+      display: grid;
+      grid-template-columns: 44px 1fr auto;
+      align-items: center;
+      gap: 16px;
+      min-height: 86px;
+      padding: 16px 18px 16px 10px;
+      border-radius: 18px;
+      background: #f8fbfd;
+      border: 1px solid #e1ebf1;
+    }
+
+    .dot {
+      z-index: 1;
+      width: 20px;
+      height: 20px;
+      margin-left: 13px;
+      border: 4px solid var(--white);
+      border-radius: 50%;
+      background: var(--blue);
+      box-shadow: 0 0 0 3px rgba(43,110,166,.16);
+    }
+
+    .milestone-date {
+      margin: 0 0 4px;
+      font-size: .81rem;
+      font-weight: 850;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--blue);
+    }
+
+    .milestone h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--navy);
+    }
+
+    .milestone p {
+      margin: 5px 0 0;
+      font-size: .92rem;
+      color: var(--muted);
+    }
+
+    .days-away {
+      min-width: 92px;
+      padding: 9px 11px;
+      text-align: center;
+      font-weight: 800;
+      color: var(--navy);
+      background: var(--white);
+      border-radius: 12px;
+      border: 1px solid #dfe8ee;
+    }
+
+    .medicare-box {
+      padding: 24px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #edf7f1, #f9fbf5);
+      border: 1px solid #dce9df;
+    }
+
+    .medicare-box .big {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 850;
+      color: var(--green);
+      letter-spacing: -.04em;
+    }
+
+    .bucket-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .quote-card {
+      text-align: center;
+      padding: 32px;
+      background: linear-gradient(135deg, #fffdf8, #f5f0e5);
+      border: 1px solid #eadfca;
+      border-radius: 20px;
+    }
+
+    .quote-card blockquote {
+      margin: 0;
+      font-size: clamp(1.15rem, 2.5vw, 1.55rem);
+      line-height: 1.45;
+      font-style: italic;
+      color: var(--green);
+    }
+
+    .quote-card cite {
+      display: block;
+      margin-top: 12px;
+      font-style: normal;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .add-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .add-row input {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #cfdbe3;
+      font: inherit;
+    }
+
+    .add-row button {
+      border: 0;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--navy);
+      color: white;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    footer {
+      padding-top: 24px;
+      text-align: center;
+      font-size: .82rem;
+      color: var(--muted);
+    }
+
+    #confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 9999;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      top: -20px;
+      width: 10px;
+      height: 18px;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(720deg);
+        opacity: .9;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .countdown-grid { grid-template-columns: repeat(2, 1fr); }
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .page { width: min(100% - 18px, 1180px); padding-top: 12px; }
+      .hero { padding: 28px 22px; border-radius: 22px; }
+      .countdown-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+      .count-card { padding: 18px 12px; }
+      .panel { padding: 22px 16px; }
+      .milestone {
+        grid-template-columns: 44px 1fr;
+        align-items: start;
+        gap: 10px;
+      }
+      .days-away {
+        grid-column: 2;
+        justify-self: start;
+      }
+      .add-row { flex-direction: column; }
+    }
+  
+    .featured-countdown{grid-column:1/-1;padding:34px 22px 38px;background:linear-gradient(135deg,#10253f,#2b6ea6);color:white;border-radius:26px;box-shadow:0 18px 40px rgba(16,37,63,.24)}
+    .featured-title{text-align:center;color:white;font-weight:850;letter-spacing:.24em;text-transform:uppercase;margin-bottom:22px;font-size:.95rem}
+    .featured-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(240px,.7fr);gap:28px;align-items:center}
+    .flip-clock{display:flex;justify-content:center;gap:14px;perspective:900px}
+    .flip-digit{position:relative;width:clamp(74px,14vw,150px);height:clamp(108px,20vw,210px);border-radius:16px;background:linear-gradient(#1b1f2a 0 49.5%,#0f131b 50% 100%);box-shadow:0 14px 30px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.08);display:grid;place-items:center;overflow:hidden}
+    .flip-digit::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:rgba(0,0,0,.6);box-shadow:0 1px 0 rgba(255,255,255,.06);z-index:2}
+    .flip-digit span{font-variant-numeric:tabular-nums;font-size:clamp(4.4rem,12vw,9rem);line-height:1;font-weight:900;letter-spacing:-.06em;color:#ffd86b;text-shadow:0 5px 20px rgba(0,0,0,.45)}
+    .flip-digit.flip{animation:flipPulse .55s ease}
+    @keyframes flipPulse{0%{transform:rotateX(0)}45%{transform:rotateX(-12deg) scale(.985)}100%{transform:rotateX(0)}}
+    .featured-date{margin-top:18px;text-align:center;color:white;font-size:1rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+    .progress-ring-wrap{display:grid;place-items:center}
+    .progress-ring{width:min(280px,70vw);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#ffd86b 50.4deg,rgba(255,255,255,.14) 0deg);position:relative;box-shadow:0 18px 40px rgba(0,0,0,.18)}
+    .progress-ring::before{content:"";position:absolute;inset:18px;border-radius:50%;background:linear-gradient(145deg,#16314f,#244d75);box-shadow:inset 0 0 22px rgba(0,0,0,.22)}
+    .progress-ring-center{position:relative;z-index:1;text-align:center;padding:20px}
+    .progress-ring-percent{display:block;font-size:clamp(2.6rem,7vw,4.6rem);line-height:1;font-weight:900;color:white;letter-spacing:-.05em}
+    .progress-ring-label{display:block;margin-top:8px;font-size:.78rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#d9edf9}
+    @media(max-width:800px){.featured-layout{grid-template-columns:1fr}.progress-ring{width:min(230px,68vw)}.flip-clock{gap:8px}.flip-digit{border-radius:12px}}
+
+
+    .coverage-gap {
+      margin-top: 24px;
+      padding: 30px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #fff7ec, #fffdf8);
+      border: 1px solid #ead8bd;
+      box-shadow: 0 12px 28px rgba(90, 60, 20, .08);
+    }
+
+    .coverage-gap h2 {
+      margin: 0 0 8px;
+      color: var(--navy);
+    }
+
+    .coverage-summary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    .coverage-card {
+      padding: 18px;
+      border-radius: 16px;
+      background: white;
+      border: 1px solid #eadfce;
+    }
+
+    .coverage-card .coverage-label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: .76rem;
+      font-weight: 850;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .coverage-card strong {
+      display: block;
+      font-size: 1.15rem;
+      color: var(--navy);
+    }
+
+    .coverage-card small {
+      display: block;
+      margin-top: 6px;
+      line-height: 1.35;
+      color: var(--muted);
+    }
+
+    .coverage-warning {
+      margin-top: 16px;
+      padding: 15px 17px;
+      border-left: 5px solid var(--gold);
+      border-radius: 10px;
+      background: #fffaf1;
+      color: #5f513c;
+      line-height: 1.45;
+    }
+
+    @media (max-width: 850px) {
+      .coverage-summary { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 520px) {
+      .coverage-summary { grid-template-columns: 1fr; }
+    }
+
+</style>
+</head>
+<body>
+  <div id="confetti"></div>
+
+  <main class="page">
+    <section class="hero">
+      <p class="eyebrow">The next chapter begins in</p>
+      <h1>My Retirement Dashboard</h1>
+      <p class="hero-date">Last planned day of work: <strong>Friday, June 4, 2027</strong></p>
+
+      <div class="hero-links">
+        <a href="#timeline">Important Dates</a>
+        <a href="#financial">Financial Checklist</a>
+        <a href="#medical">Medical Checklist</a>
+        <a href="#bucket">Bucket List</a>
+      </div>
+
+      <div class="progress-wrap" aria-label="Progress toward retirement">
+        <div class="progress-labels">
+          <span>June 4, 2026 · Day 365</span>
+          <span>June 4, 2027</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid countdown-grid" aria-label="Retirement countdown">
+      
+<article class="featured-countdown">
+  <div class="featured-title">Days Until Retirement</div>
+  <div class="featured-layout">
+    <div>
+      <div class="flip-clock" id="flipClock" aria-label="Days until retirement">
+        <div class="flip-digit"><span id="dayHundreds">3</span></div>
+        <div class="flip-digit"><span id="dayTens">2</span></div>
+        <div class="flip-digit"><span id="dayOnes">3</span></div>
+      </div>
+      <div class="featured-date">Friday, June 4, 2027</div>
+    </div>
+    <div class="progress-ring-wrap">
+      <div class="progress-ring" id="retirementProgressRing">
+        <div class="progress-ring-center">
+          <span class="progress-ring-percent" id="retirementProgressPercent">14%</span>
+          <span class="progress-ring-label">Of 365 Days Complete</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <span id="days" style="display:none;">323</span>
+</article>
+
+      <article class="count-card">
+        <span class="count-value" id="weeks">46.1</span>
+        <span class="count-label">Weeks</span>
+      </article>
+      <article class="count-card">
+        <span class="count-value" id="months">10.6</span>
+        <span class="count-label">Months</span>
+      </article>
+      <article class="count-card">
+        <span class="count-value" id="workdays">231</span>
+        <span class="count-label">Weekdays</span>
+      </article>
+      <article class="count-card" title="Weekdays minus observed company holidays and PTO: 1 day per normal month, 7 in December, 7 in February, and 7 in April">
+        <span class="count-value" id="workingDays">183</span>
+        <span class="count-label">Working Days</span>
+        <span class="mini-note" id="workingDaysDetail">Minus 12 holidays and 30 PTO days</span>
+      </article>
+    </section>
+
+    <section class="grid two-col">
+      <article class="panel">
+        <h2>Retirement Readiness</h2>
+        <p class="panel-intro">Based on completed items in the financial and medical checklists.</p>
+        <div class="readiness-circle" id="readinessCircle">
+          <span class="readiness-number" id="readinessNumber">0%</span>
+        </div>
+        <p class="mini-note" id="readinessText">Complete checklist items to update your readiness score.</p>
+      </article>
+
+      <article class="panel">
+        <h2>Medicare Countdown</h2>
+        <p class="panel-intro">Planned Medicare effective date: September 1, 2027.</p>
+        <div class="medicare-box">
+          <div class="big" id="medicareDays">405 days</div>
+          <div id="medicareDetail">Until Medicare begins</div>
+        </div>
+      </article>
+    </section>
+
+    
+    <section class="coverage-gap" id="coverage-gap">
+      <h2>Health Coverage Gap</h2>
+      <p class="panel-intro">Planned transition from employer coverage to Medicare.</p>
+
+      <div class="coverage-summary">
+        <div class="coverage-card">
+          <span class="coverage-label">Last Working Day</span>
+          <strong>June 4, 2027</strong>
+          <small>Your planned final day at work.</small>
+        </div>
+
+        <div class="coverage-card">
+          <span class="coverage-label">Employer Coverage Ends</span>
+          <strong>June 30, 2027</strong>
+          <small>Assumes your employer coverage continues through the end of the month.</small>
+        </div>
+
+        <div class="coverage-card">
+          <span class="coverage-label">Potential Coverage Gap</span>
+          <strong>July 1–August 31</strong>
+          <small>Two months before Medicare begins.</small>
+        </div>
+
+        <div class="coverage-card">
+          <span class="coverage-label">Medicare Begins</span>
+          <strong>September 1, 2027</strong>
+          <small>Your planned Medicare effective date.</small>
+        </div>
+      </div>
+
+      <div class="coverage-warning">
+        <strong>COBRA action item:</strong> Confirm the exact 60-day election period with the plan administrator. The deadline is generally tied to the later of the coverage-loss date or the date the COBRA election notice is provided, so the actual deadline should not be assumed from June 30 alone. Also confirm the premium-payment deadline and how retroactive coverage works before relying on this strategy.
+      </div>
+    </section>
+
+
+    <section class="panel" id="timeline" style="margin-top:24px;">
+      <h2>Important Dates</h2>
+      <p class="panel-intro">Key retirement, Medicare, resignation, and COBRA planning milestones.</p>
+
+      <div class="timeline">
+        <article class="milestone">
+          <div class="dot" style="background:var(--purple);"></div>
+          <div>
+            <p class="milestone-date">Before Retirement · No Fixed Date</p>
+            <h3>Research COBRA Strategy</h3>
+            <p>Verify the exact COBRA election rules, retroactive coverage requirements, premium deadlines, and how the 60-day election period works before Medicare begins September 1, 2027.</p>
+          </div>
+          <div class="days-away">Pending</div>
+        </article>
+
+        <article class="milestone" data-date="2027-03-01">
+          <div class="dot"></div>
+          <div>
+            <p class="milestone-date">March 1, 2027</p>
+            <h3>Contact Medicare Servicer</h3>
+            <p>Confirm enrollment timing, required documents, effective date, and next steps.</p>
+          </div>
+          <div class="days-away">221 days</div>
+        </article>
+
+        <article class="milestone" data-date="2027-05-31">
+          <div class="dot" style="background:var(--gold);"></div>
+          <div>
+            <p class="milestone-date">May 31, 2027</p>
+            <h3>Submit Resignation</h3>
+            <p>Formally provide notice and confirm the final employer health coverage date.</p>
+          </div>
+          <div class="days-away">312 days</div>
+        </article>
+
+        <article class="milestone" data-date="2027-06-01">
+          <div class="dot" style="background:#b78344;"></div>
+          <div>
+            <p class="milestone-date">June 1, 2027</p>
+            <h3>Apply for Medicare</h3>
+            <p>Complete the planned Medicare application and coverage transition steps.</p>
+          </div>
+          <div class="days-away">313 days</div>
+        </article>
+
+        <article class="milestone" data-date="2027-06-04">
+          <div class="dot" style="background:var(--green);"></div>
+          <div>
+            <p class="milestone-date">June 4, 2027</p>
+            <h3>Last Planned Day of Work</h3>
+            <p>Complete final handoffs and begin retirement.</p>
+          </div>
+          <div class="days-away">323 days</div>
+        </article>
+
+        <article class="milestone" data-date="2027-09-01">
+          <div class="dot" style="background:var(--red);"></div>
+          <div>
+            <p class="milestone-date">September 1, 2027</p>
+            <h3>Medicare Begins</h3>
+            <p>Planned effective date for Medicare coverage.</p>
+          </div>
+          <div class="days-away">405 days</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="grid two-col">
+      <article class="panel" id="financial">
+        <h2>Financial Checklist</h2>
+        <p class="panel-intro">Track the major financial steps before leaving work.</p>
+        <div class="checklist" data-group="readiness">
+          <div class="check-item"><input type="checkbox" id="f1"><label for="f1">Confirm retirement cash-flow plan<small>Income, rental cash flow, spending, and reserves.</small></label></div>
+          <div class="check-item"><input type="checkbox" id="f2"><label for="f2">Review investment allocation<small>Reduce unnecessary risk and confirm liquidity needs.</small></label></div>
+          <div class="check-item"><input type="checkbox" id="f3"><label for="f3">Plan 401(k), IRA, and HSA transitions<small>Rollovers, contribution timing, and withdrawal strategy.</small></label></div>
+          <div class="check-item"><input type="checkbox" id="f4"><label for="f4">Estimate 2027 and 2028 taxes<small>Include salary, rentals, capital gains, and Medicare IRMAA.</small></label></div>
+          <div class="check-item"><input type="checkbox" id="f5"><label for="f5">Set emergency and medical reserves<small>Keep sufficient liquid funds for the coverage gap.</small></label></div>
+          <div class="check-item"><input type="checkbox" id="f6"><label for="f6">Review Social Security timing<small>Compare claiming options and survivor considerations.</small></label></div>
+        </div>
+      </article>
+
+      <article class="panel" id="medical">
+        <h2>Medical Checklist</h2>
+        <p class="panel-intro">Prepare for the transition from employer insurance to Medicare.</p>
+        <div class="checklist" data-group="readiness">
+          <div class="check-item"><input type="checkbox" id="m1"><label for="m1">Confirm employer coverage end date<small>Verify whether coverage continues through the end of June.</small></label></div>
+          <div class="check-item"><input type="checkbox" id="m2"><label for="m2">Verify COBRA election and payment rules<small>Document the 60-day window and retroactive coverage requirements.</small></label></div>
+          <div class="check-item"><input type="checkbox" id="m3"><label for="m3">Contact Medicare servicer on March 1<small>Confirm timing, documentation, and enrollment sequence.</small></label></div>
+          <div class="check-item"><input type="checkbox" id="m4"><label for="m4">Choose Medicare coverage structure<small>Original Medicare plus supplement and Part D, or Medicare Advantage.</small></label></div>
+          <div class="check-item"><input type="checkbox" id="m5"><label for="m5">Review prescriptions, doctors, dental, and vision<small>Confirm network and coverage needs before selecting plans.</small></label></div>
+          <div class="check-item"><input type="checkbox" id="m6"><label for="m6">Confirm Medicare starts September 1, 2027<small>Keep proof of enrollment and effective date.</small></label></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel" id="bucket" style="margin-top:24px;">
+      <h2>Before-Retirement Bucket List</h2>
+      <p class="panel-intro">Things to accomplish, enjoy, or put in motion before the final workday.</p>
+      <div class="bucket-grid" id="bucketList">
+        <div class="bucket-item"><input type="checkbox" id="b1"><label for="b1">Plan the first retirement trip</label></div>
+        <div class="bucket-item"><input type="checkbox" id="b2"><label for="b2">Create a first-90-days retirement routine</label></div>
+        <div class="bucket-item"><input type="checkbox" id="b3"><label for="b3">Make a list of projects, hobbies, and volunteer ideas</label></div>
+        <div class="bucket-item"><input type="checkbox" id="b4"><label for="b4">Schedule a retirement celebration</label></div>
+        <div class="bucket-item"><input type="checkbox" id="b5"><label for="b5">Write down what a successful retirement looks like</label></div>
+      </div>
+      <div class="add-row">
+        <input type="text" id="bucketInput" placeholder="Add a personal bucket-list item">
+        <button type="button" id="addBucket">Add Item</button>
+      </div>
+    </section>
+
+    <section class="quote-card" style="margin-top:24px;">
+      <blockquote id="dailyQuote">“A well-planned retirement is not an ending—it is the freedom to choose what comes next.”</blockquote>
+      <cite id="quoteAuthor">Retirement Dashboard</cite>
+    </section>
+
+    <footer>
+      Checklist and bucket-list progress are saved on this device. Countdown values update automatically in a full browser.
+    </footer>
+  </main>
+
+  <script>
+    var retirementDate = new Date(2027, 5, 4, 23, 59, 59);
+    var medicareDate = new Date(2027, 8, 1, 0, 0, 0);
+    var planStartDate = new Date(2026, 5, 4, 0, 0, 0);
+
+    function startOfToday() {
+      var now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    function calendarMonthsBetween(start, end) {
+      var months = (end.getFullYear() - start.getFullYear()) * 12
+                 + (end.getMonth() - start.getMonth());
+      return Math.max(0, months + ((end.getDate() - start.getDate()) / 30.44));
+    }
+
+    function weekdaysBetween(start, end) {
+      var count = 0;
+      var d = new Date(start);
+      while (d <= end) {
+        var day = d.getDay();
+        if (day !== 0 && day !== 6) count++;
+        d.setDate(d.getDate() + 1);
+      }
+      return count;
+    }
+
+
+    function dateKey(d) {
+      return d.getFullYear() + "-" +
+        ("0" + (d.getMonth() + 1)).slice(-2) + "-" +
+        ("0" + d.getDate()).slice(-2);
+    }
+
+    function observedDate(year, month, day) {
+      var d = new Date(year, month, day);
+      if (d.getDay() === 6) d.setDate(d.getDate() - 1);
+      else if (d.getDay() === 0) d.setDate(d.getDate() + 1);
+      return d;
+    }
+
+    function nthWeekday(year, month, weekday, nth) {
+      var d = new Date(year, month, 1);
+      var offset = (weekday - d.getDay() + 7) % 7;
+      d.setDate(1 + offset + ((nth - 1) * 7));
+      return d;
+    }
+
+    function lastWeekday(year, month, weekday) {
+      var d = new Date(year, month + 1, 0);
+      var offset = (d.getDay() - weekday + 7) % 7;
+      d.setDate(d.getDate() - offset);
+      return d;
+    }
+
+    function companyHolidayDates(year) {
+      var thanksgiving = nthWeekday(year, 10, 4, 4);
+      var dayAfterThanksgiving = new Date(
+        thanksgiving.getFullYear(),
+        thanksgiving.getMonth(),
+        thanksgiving.getDate() + 1
+      );
+
+      return [
+        nthWeekday(year, 8, 1, 1),          // Labor Day
+        observedDate(year, 10, 11),         // Veterans Day
+        thanksgiving,                       // Thanksgiving
+        dayAfterThanksgiving,               // Day after Thanksgiving
+        observedDate(year, 11, 24),         // Christmas Eve
+        observedDate(year, 11, 25),         // Christmas Day
+        observedDate(year, 11, 31),         // New Year's Eve
+        observedDate(year, 0, 1),           // New Year's Day
+        nthWeekday(year, 0, 1, 3),          // MLK Day
+        nthWeekday(year, 1, 1, 3),          // Presidents Day
+        lastWeekday(year, 4, 1),             // Memorial Day
+        observedDate(year, 5, 19),          // Juneteenth
+        observedDate(year, 6, 4)            // Independence Day
+      ];
+    }
+
+    function holidayCountBetween(start, end) {
+      var unique = {};
+      var count = 0;
+      for (var year = start.getFullYear(); year <= end.getFullYear(); year++) {
+        var holidays = companyHolidayDates(year);
+        for (var i = 0; i < holidays.length; i++) {
+          var h = holidays[i];
+          var key = dateKey(h);
+          if (!unique[key] && h >= start && h <= end &&
+              h.getDay() !== 0 && h.getDay() !== 6) {
+            unique[key] = true;
+            count++;
+          }
+        }
+      }
+      return count;
+    }
+
+    function estimatedPtoBetween(start, end) {
+      var total = 0;
+      var cursor = new Date(start.getFullYear(), start.getMonth(), 1);
+      var finalMonth = new Date(end.getFullYear(), end.getMonth(), 1);
+
+      while (cursor <= finalMonth) {
+        var month = cursor.getMonth();
+        var year = cursor.getFullYear();
+
+        if (month === 11) {
+          total += 7;                 // 7 total PTO days in December
+        } else if (year === 2027 && month === 1) {
+          total += 7;                 // 7 total PTO days in February
+        } else if (year === 2027 && month === 3) {
+          total += 7;                 // 7 total PTO days in April
+        } else {
+          total += 1;                 // 1 PTO day in a normal month
+        }
+
+        cursor.setMonth(cursor.getMonth() + 1);
+      }
+
+      return total;
+    }
+
+    function updateCountdown() {
+      var today = startOfToday();
+      var diffMs = retirementDate - today;
+      var days = Math.max(0, Math.ceil(diffMs / 86400000));
+      var weeks = Math.max(0, diffMs / (86400000 * 7));
+      var months = calendarMonthsBetween(today, retirementDate);
+      var workdays = diffMs > 0 ? weekdaysBetween(today, retirementDate) : 0;
+      var holidayDays = diffMs > 0 ? holidayCountBetween(today, retirementDate) : 0;
+      var estimatedPto = diffMs > 0 ? estimatedPtoBetween(today, retirementDate) : 0;
+      var workingDays = Math.max(0, workdays - holidayDays - estimatedPto);
+      var totalDays = 365;
+      var elapsedDays = totalDays - days;
+      var progress = Math.min(100, Math.max(0, (elapsedDays / totalDays) * 100));
+      var progressBar = document.getElementById("progressBar");
+      var ring = document.getElementById("retirementProgressRing");
+      var ringText = document.getElementById("retirementProgressPercent");
+      if (progressBar) progressBar.style.width = progress + "%";
+      if (ring) ring.style.background = "conic-gradient(#ffd86b " + (progress * 3.6) + "deg, rgba(255,255,255,.14) 0deg)";
+      if (ringText) ringText.innerHTML = Math.round(progress) + "%";
+
+      document.getElementById("days").textContent = days.toLocaleString();
+      var dayText = "000" + String(days);
+      dayText = dayText.substring(dayText.length - 3);
+      var digitIds = ["dayHundreds","dayTens","dayOnes"];
+      for (var i = 0; i < digitIds.length; i++) {
+        var el = document.getElementById(digitIds[i]);
+        if (el && el.textContent !== dayText.charAt(i)) {
+          el.textContent = dayText.charAt(i);
+          var digitPanel = el.parentElement;
+          digitPanel.className = digitPanel.className.replace(" flip", "");
+          void digitPanel.offsetWidth;
+          digitPanel.className += " flip";
+        }
+      }
+      document.getElementById("weeks").textContent = weeks.toFixed(1);
+      document.getElementById("months").textContent = months.toFixed(1);
+      document.getElementById("workdays").textContent = workdays.toLocaleString();
+      document.getElementById("workingDays").textContent = workingDays.toLocaleString();
+      document.getElementById("workingDaysDetail").textContent =
+        "Minus " + holidayDays + " holidays and " + estimatedPto + " PTO days";
+
+
+
+
+      var medicareDays = Math.max(0, Math.ceil((medicareDate - today) / 86400000));
+      document.getElementById("medicareDays").textContent =
+        medicareDays === 0 ? "Medicare starts today" : medicareDays.toLocaleString() + " days";
+      document.getElementById("medicareDetail").textContent =
+        medicareDays === 0 ? "September 1, 2027" : "Until Medicare begins";
+
+      document.querySelectorAll(".milestone[data-date]").forEach(function(item) {
+        var parts = item.dataset.date.split("-");
+        var target = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), 23, 59, 59);
+        var remaining = Math.ceil((target - today) / 86400000);
+        var badge = item.querySelector(".days-away");
+        if (remaining > 1) badge.textContent = remaining.toLocaleString() + " days";
+        else if (remaining === 1) badge.textContent = "Tomorrow";
+        else if (remaining === 0) badge.textContent = "Today";
+        else badge.textContent = "Completed";
+      });
+
+      if (today >= new Date(2027, 5, 11) && !sessionStorage.getItem("retirementConfetti")) {
+        launchConfetti();
+        sessionStorage.setItem("retirementConfetti", "yes");
+      }
+    }
+
+    function updateReadiness() {
+      var boxes = Array.prototype.slice.call(document.querySelectorAll('[data-group="readiness"] input[type="checkbox"]'));
+      var completed = boxes.filter(function(box) { return box.checked; }).length;
+      var percent = boxes.length ? Math.round((completed / boxes.length) * 100) : 0;
+      document.getElementById("readinessNumber").textContent = percent + "%";
+      document.getElementById("readinessCircle").style.background =
+        "conic-gradient(var(--green) " + (percent * 3.6) + "deg, #e4ece7 0deg)";
+      document.getElementById("readinessText").textContent =
+        completed + " of " + boxes.length + " readiness items completed.";
+    }
+
+    function saveState() {
+      var state = {};
+      document.querySelectorAll('input[type="checkbox"]').forEach(function(box) {
+        state[box.id] = box.checked;
+      });
+      localStorage.setItem("retirementDashboardChecks", JSON.stringify(state));
+    }
+
+    function loadState() {
+      var saved = localStorage.getItem("retirementDashboardChecks");
+      if (!saved) return;
+      try {
+        var state = JSON.parse(saved);
+        Object.keys(state).forEach(function(id) {
+          var box = document.getElementById(id);
+          if (box) box.checked = state[id];
+        });
+      } catch (e) {}
+    }
+
+    function refreshCompletedStyles() {
+      document.querySelectorAll('.check-item, .bucket-item').forEach(function(item) {
+        var box = item.querySelector('input[type="checkbox"]');
+        item.classList.toggle("completed", box && box.checked);
+      });
+    }
+
+    function setupCheckboxes() {
+      document.querySelectorAll('input[type="checkbox"]').forEach(function(box) {
+        box.addEventListener("change", function() {
+          saveState();
+          refreshCompletedStyles();
+          updateReadiness();
+        });
+      });
+    }
+
+    function setupBucketList() {
+      var savedItems = [];
+      try { savedItems = JSON.parse(localStorage.getItem("retirementBucketItems") || "[]"); } catch (e) {}
+
+      savedItems.forEach(function(text, index) {
+        addBucketItem(text, "custom" + index);
+      });
+
+      document.getElementById("addBucket").addEventListener("click", function() {
+        var input = document.getElementById("bucketInput");
+        var text = input.value.trim();
+        if (!text) return;
+        savedItems.push(text);
+        localStorage.setItem("retirementBucketItems", JSON.stringify(savedItems));
+        addBucketItem(text, "custom" + (savedItems.length - 1));
+        input.value = "";
+      });
+    }
+
+    function addBucketItem(text, id) {
+      var wrapper = document.createElement("div");
+      wrapper.className = "bucket-item";
+      wrapper.innerHTML = '<input type="checkbox" id="' + id + '"><label for="' + id + '"></label>';
+      wrapper.querySelector("label").textContent = text;
+      document.getElementById("bucketList").appendChild(wrapper);
+      var box = wrapper.querySelector("input");
+      box.addEventListener("change", function() {
+        saveState();
+        refreshCompletedStyles();
+      });
+
+      var saved = localStorage.getItem("retirementDashboardChecks");
+      if (saved) {
+        try {
+          var state = JSON.parse(saved);
+          if (state[id]) box.checked = true;
+        } catch (e) {}
+      }
+    }
+
+    function setDailyQuote() {
+      var quotes = [
+        ["A well-planned retirement is not an ending—it is the freedom to choose what comes next.", "Retirement Dashboard"],
+        ["Retirement is the point where time becomes your most valuable asset.", "Retirement Dashboard"],
+        ["The goal is not simply to stop working, but to start living on your own schedule.", "Retirement Dashboard"],
+        ["A successful retirement begins with purpose, not just a date.", "Retirement Dashboard"],
+        ["The best retirement plan protects both your finances and your freedom.", "Retirement Dashboard"],
+        ["You are not counting down to doing less. You are counting down to choosing more.", "Retirement Dashboard"],
+        ["Preparation turns uncertainty into anticipation.", "Retirement Dashboard"]
+      ];
+      var today = startOfToday();
+      var index = Math.floor(today.getTime() / 86400000) % quotes.length;
+      document.getElementById("dailyQuote").textContent = "“" + quotes[index][0] + "”";
+      document.getElementById("quoteAuthor").textContent = quotes[index][1];
+    }
+
+    function launchConfetti() {
+      var container = document.getElementById("confetti");
+      for (var i = 0; i < 120; i++) {
+        var piece = document.createElement("div");
+        piece.className = "confetti-piece";
+        piece.style.left = Math.random() * 100 + "vw";
+        piece.style.background = ["#d4a84f","#2b6ea6","#4e7d64","#a84c4c","#6f5b94"][Math.floor(Math.random()*5)];
+        piece.style.animationDuration = (3 + Math.random() * 3) + "s";
+        piece.style.animationDelay = (Math.random() * 1.5) + "s";
+        container.appendChild(piece);
+      }
+      setTimeout(function() { container.innerHTML = ""; }, 7000);
+    }
+
+    loadState();
+    setupBucketList();
+    setupCheckboxes();
+    refreshCompletedStyles();
+    updateReadiness();
+    setDailyQuote();
+    updateCountdown();
+    setInterval(updateCountdown, 60000);
+  </script>
+</body>
+</html>
